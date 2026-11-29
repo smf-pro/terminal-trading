@@ -1,0 +1,32 @@
+name: Traduction des news (fr)
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # toutes les 10 minutes
+  workflow_dispatch: {}
+
+concurrency:
+  group: traduction
+  cancel-in-progress: false
+
+jobs:
+  traduire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: pip install firebase-admin requests deep-translator
+
+      - name: Clé de service Firebase
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > service_account.json
+
+      - name: Traduction
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python traduire_collections.py
