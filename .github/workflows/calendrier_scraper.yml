@@ -1,7 +1,6 @@
 name: Calendrier Economique Scraper
 on:
-  schedule:
-    - cron: "*/5 * * * *"
+  # Forex Factory desactive : plus de lancement automatique
   workflow_dispatch: {}
 concurrency:
   group: calendrier
