@@ -2,6 +2,9 @@ name: Myfxbook Scraper
 
 on: workflow_dispatch
 
+permissions:
+  contents: write
+
 concurrency:
   group: myfxbook
   cancel-in-progress: false
