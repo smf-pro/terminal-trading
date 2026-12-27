@@ -1,0 +1,14 @@
+name: Test Myfxbook
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tester l'accès à l'API (faux identifiants)
+        run: |
+          curl -sS --max-time 30 -w "\nHTTP %{http_code}\n" \
+            "https://www.myfxbook.com/api/login.json?email=test@example.com&password=faux"
