@@ -1,0 +1,23 @@
+name: Rapports Combinaisons
+on:
+  schedule:
+    # apres la cloture de 10h et de 22h UTC, avec un second essai une heure plus tard
+    - cron: "20 10,11,22,23 * * 1-5"
+    - cron: "20 6 * * 6"
+  workflow_dispatch: {}
+concurrency:
+  group: rapports-combi
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    uses: ./.github/workflows/run-script.yml
+    with:
+      script: rapports_combi.py
+      label: rapports-combi
+      timeout_minutes: 5
+      commit: false
+      pip_packages: "firebase-admin"
+      firebase_projet: actifs
+    secrets: inherit
