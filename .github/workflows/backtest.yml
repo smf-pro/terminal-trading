@@ -1,0 +1,27 @@
+name: Backtest strategies
+on:
+  schedule:
+    - cron: "30 10,22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      rejeu:
+        description: "Ecrire rejeu pour rejouer le passe (une seule fois)"
+        required: false
+        default: ""
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    uses: ./.github/workflows/run-script.yml
+    with:
+      script: backtest_suivi.py
+      label: backtest
+      timeout_minutes: 10
+      commit: true
+      pip_packages: "firebase-admin"
+      firebase_projet: actifs
+      jours_historique: ${{ inputs.rejeu }}
+    secrets: inherit
