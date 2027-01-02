@@ -25,3 +25,39 @@ jobs:
       firebase_projet: actifs
       jours_historique: ${{ inputs.rejeu }}
     secrets: inherit
+
+  journal:
+    needs: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout du depot prive (scripts)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.PRIVATE_REPO }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          ref: main
+          path: private
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install firebase-admin
+      - name: Inscrire les resultats dans le journal
+        working-directory: private
+        env:
+          CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JOURNAL }}
+          BACKTEST_UID: ${{ secrets.BACKTEST_UID }}
+          GOOGLE_APPLICATION_CREDENTIALS: cle_journal.json
+        run: |
+          printf '%s\n' "$CLE" > cle_journal.json
+          python backtest_journal.py
+      - name: Garder la liste des trades envoyes (depot PRIVE)
+        working-directory: private
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f cache/backtest/journal_envoyes.txt ] || exit 0
+          git add cache/backtest/journal_envoyes.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "Journal backtest [skip ci]"
+          git pull --rebase origin main && git push
